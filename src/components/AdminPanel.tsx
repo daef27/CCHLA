@@ -138,60 +138,6 @@ export function AdminPanel({
   const [uploadingBannerVideo, setUploadingBannerVideo] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [savingBanner, setSavingBanner] = useState(false);
-  const [downloadingArchive, setDownloadingArchive] = useState(false);
-  const [zipDownloadInfo, setZipDownloadInfo] = useState<{ url: string; name: string } | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (zipDownloadInfo?.url) {
-        URL.revokeObjectURL(zipDownloadInfo.url);
-      }
-    };
-  }, [zipDownloadInfo]);
-
-  const handleDownloadAllArchive = async () => {
-    if (!adminToken || downloadingArchive) return;
-    setDownloadingArchive(true);
-    setFeedback(null);
-    try {
-      const res = await fetch('/api/admin/export-zip', {
-        headers: { Authorization: `Bearer ${adminToken}` },
-      });
-      if (!res.ok) {
-        let errMsg = 'Erro ao baixar arquivo completo.';
-        try {
-          const data = (await res.json()) as { error?: string };
-          if (data.error) errMsg = data.error;
-        } catch {
-          // Ignore non-JSON error body
-        }
-        setFeedback({ type: 'error', message: errMsg });
-        return;
-      }
-
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const filename = `dicionario-libras-arquivos-${new Date().toISOString().slice(0, 10)}.zip`;
-      setZipDownloadInfo((prev) => {
-        if (prev?.url) URL.revokeObjectURL(prev.url);
-        return { url, name: filename };
-      });
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setFeedback({
-        type: 'success',
-        message: 'Arquivo ZIP completo pronto e download iniciado!',
-      });
-    } catch {
-      setFeedback({ type: 'error', message: 'Falha de conexão ao baixar o arquivo completo.' });
-    } finally {
-      setDownloadingArchive(false);
-    }
-  };
 
   const fetchAuthStatus = async () => {
     setAuthLoading(true);
@@ -1387,16 +1333,6 @@ export function AdminPanel({
             <span>{sinais.length} sinais</span>
             <span>{withVideoCount} com vídeo</span>
           </div>
-          <button
-            type="button"
-            onClick={() => void handleDownloadAllArchive()}
-            disabled={downloadingArchive}
-            title="Baixar todos os sinais, fotos (A–Z / CM), vídeos e banco de dados em ZIP"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#FACC15] text-[#003366] hover:bg-yellow-300 disabled:opacity-60 text-sm font-bold transition-colors cursor-pointer"
-          >
-            <Download className="w-4 h-4" aria-hidden="true" />
-            <span>{downloadingArchive ? 'Gerando ZIP...' : 'Baixar Tudo (Arquivar)'}</span>
-          </button>
           {onBackToSite && (
             <button
               type="button"
@@ -1501,16 +1437,6 @@ export function AdminPanel({
               <AlertCircle className="w-5 h-5 text-red-600 shrink-0" aria-hidden="true" />
             )}
             <span className="font-medium">{feedback.message}</span>
-            {zipDownloadInfo && feedback.type === 'success' && (
-              <a
-                href={zipDownloadInfo.url}
-                download={zipDownloadInfo.name}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#003366] text-white text-xs font-bold hover:bg-[#0056B3] transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Baixar {zipDownloadInfo.name}</span>
-              </a>
-            )}
           </div>
           <button
             type="button"
