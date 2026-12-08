@@ -2,10 +2,12 @@
   --primary: #0755a5;
   --primary-dark: #063568;
   --accent: #ffda00;
+  --accent-soft: #fff5b8;
   --body-bg: #eef4fa;
   --body-fg: #173653;
   --border-color: #d6e0ea;
   --header-color: #0755a5;
+  --muted: #66788b;
 }
 
 body {
@@ -15,11 +17,11 @@ body {
 }
 
 #header {
-  min-height: 76px;
-  padding: 12px 28px;
+  min-height: 78px;
+  padding: 10px 32px;
   background: linear-gradient(110deg, var(--primary-dark), var(--primary));
   color: #fff;
-  box-shadow: 0 5px 18px rgba(6, 53, 104, .18);
+  box-shadow: 0 8px 24px rgba(6, 53, 104, .16);
 }
 
 #header a:link,
@@ -39,8 +41,8 @@ body {
 }
 
 .cchla-brand-icon {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -48,6 +50,7 @@ body {
   color: var(--primary-dark);
   font-size: 24px;
   font-weight: 800;
+  box-shadow: 0 5px 14px rgba(255, 218, 0, .28);
 }
 
 .cchla-brand strong,
@@ -78,8 +81,9 @@ body {
 .breadcrumbs {
   border: 0;
   background: #fff;
-  color: #66788b;
-  padding: 13px 28px;
+  color: var(--muted);
+  padding: 14px 32px;
+  box-shadow: 0 2px 10px rgba(23, 54, 83, .04);
 }
 
 .breadcrumbs a {
@@ -88,17 +92,17 @@ body {
 
 .module {
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: 12px;
   background: #fff;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(23, 54, 83, .07);
+  box-shadow: 0 10px 28px rgba(23, 54, 83, .08);
 }
 
 .module caption,
 .module h2,
 .module tbody tr th,
 .inline-group h2 {
-  background: var(--primary-dark);
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary));
   color: #fff;
   font-weight: 700;
 }
@@ -123,7 +127,8 @@ body {
 #changelist {
   background: #fff;
   border: 1px solid var(--border-color);
-  box-shadow: 0 8px 24px rgba(23, 54, 83, .07);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(23, 54, 83, .08);
 }
 
 #changelist-filter {
@@ -134,6 +139,7 @@ body {
 #changelist-filter h2 {
   background: var(--primary);
   color: #fff;
+  border-radius: 8px 8px 0 0;
 }
 
 #changelist-filter li.selected a {
@@ -144,6 +150,28 @@ body {
 thead th {
   background: #eaf1f8;
   color: var(--primary-dark);
+  border-bottom: 2px solid #d3e2ef;
+}
+
+#changelist table thead th a:link,
+#changelist table thead th a:visited {
+  color: var(--primary-dark);
+}
+
+#changelist tbody tr {
+  border-bottom: 1px solid #edf2f7;
+}
+
+#changelist tbody tr:hover {
+  background: #f7fafd;
+}
+
+.row1 {
+  background: #fff;
+}
+
+.row2 {
+  background: #fbfdff;
 }
 
 a:link,
@@ -158,11 +186,11 @@ input[type="button"],
 .submit-row a,
 .object-tools a {
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--primary);
   color: #fff;
   font-weight: 700;
-  box-shadow: none;
+  box-shadow: 0 5px 12px rgba(7, 85, 165, .14);
   transition: background .15s ease, transform .15s ease;
 }
 
@@ -180,6 +208,15 @@ input[type="submit"]:hover,
   transform: translateY(-1px);
 }
 
+.object-tools {
+  margin: 14px 0 18px;
+}
+
+.object-tools a {
+  padding: 10px 15px;
+  letter-spacing: .1px;
+}
+
 .button.delete-confirm,
 .deletelink {
   background: #b42318;
@@ -191,7 +228,7 @@ select,
 .vTextField,
 .vLargeTextField {
   border: 1px solid #bdcbd9;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #fff;
   color: var(--body-fg);
   font-family: inherit;
@@ -205,12 +242,9 @@ select:focus {
   outline: 0;
 }
 
-.object-tools a {
-  padding: 9px 13px;
-}
-
 .paginator {
-  color: #66788b;
+  color: var(--muted);
+  margin: 14px 0 6px;
 }
 
 .paginator a:link,
@@ -228,7 +262,7 @@ select:focus {
   width: min(420px, calc(100% - 32px));
   border: 1px solid var(--border-color);
   background: #fff;
-  box-shadow: 0 18px 50px rgba(23, 54, 83, .14);
+  box-shadow: 0 22px 60px rgba(23, 54, 83, .16);
 }
 
 .login #header {
