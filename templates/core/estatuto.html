@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Estatuto - CCHLA{% endblock %}
+
+{% block content %}
+<article class="document">
+  {% if documento %}
+    <header class="document-header">
+      <p class="eyebrow">Documento oficial</p>
+      <h1>{{ documento.titulo }}</h1>
+      {% if documento.versao %}<p class="document-meta">Versão {{ documento.versao }}</p>{% endif %}
+      {% if documento.publicado_em %}<p class="document-meta">Publicado em {{ documento.publicado_em|date:"d/m/Y" }}</p>{% endif %}
+      {% if documento.arquivo %}
+        <a class="button" href="{{ documento.arquivo.url }}" target="_blank" rel="noopener">Baixar PDF</a>
+      {% endif %}
+    </header>
+    <div class="document-content">{{ documento.texto|linebreaks }}</div>
+  {% else %}
+    <header class="document-header">
+      <p class="eyebrow">Documento oficial</p>
+      <h1>Estatuto</h1>
+    </header>
+    <div class="empty-state">
+      <p>Nenhum estatuto publicado no momento.</p>
+      <p><a href="/admin/">Acesse o painel administrativo</a> para cadastrar o documento.</p>
+    </div>
+  {% endif %}
+</article>
+{% endblock %}

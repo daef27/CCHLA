@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Dicionário de Libras | CCHLA{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-texto">
+    <small>Portal de Acessibilidade · Língua Brasileira de Sinais</small>
+    <h1>Aprenda e Consulte Sinais em Libras com o <em>Dicionário CCHLA</em></h1>
+    <p>Acessibilidade, inclusão e conhecimento para todos! Explore o acervo em vídeo com busca alfabética e parâmetros linguísticos da Libras.</p>
+    <a class="botao-amarelo" href="#pesquisa">Consultar sinais A–Z</a>
+    <span class="contador">{{ total }} sinais cadastrados</span>
+  </div>
+  <div class="hero-icone">✋<strong>LIBRAS</strong><small>Uma língua, uma ponte para inclusão.</small></div>
+</section>
+
+<main>
+  <section class="indice">
+    <h3>✋ Índice Alfabético A–Z e Configuração de Mão (CM)</h3>
+    <div class="letras">
+      <a href="{% url 'home' %}" class="letra">Todas</a>
+      {% for l in letras %}
+        <a href="?letra={{ l }}" class="letra {% if letra_atual == l %}selecionada{% endif %}">{{ l }}</a>
+      {% endfor %}
+    </div>
+    <p class="ajuda">Selecione uma letra para filtrar os sinais em Libras.</p>
+  </section>
+
+  <section id="pesquisa" class="pesquisa">
+    <form method="get">
+      <input type="text" name="q" placeholder="Pesquisar sinal pelo nome ou descrição..." value="{{ busca }}">
+      <select name="categoria">
+        <option value="">Todas as categorias</option>
+        {% for valor, nome in categorias %}
+          <option value="{{ valor }}" {% if categoria_atual == valor %}selected{% endif %}>{{ nome }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">⌕ Buscar</button>
+    </form>
+  </section>
+
+  <section id="sinais">
+    <div class="barra-titulo">
+      <strong>▶ Sinais Encontrados – Acervo Geral</strong>
+      <span>{{ sinais|length }} sinais</span>
+    </div>
+
+    <div class="grade">
+      {% for sinal in sinais %}
+        <article class="cartao">
+          <div class="cartao-titulo">
+            <strong>{{ sinal.nome|upper }}</strong>
+            <button class="favorito" type="button" aria-label="Favoritar" onclick="favoritar(this, '{{ sinal.id }}')">☆</button>
+          </div>
+          <div class="midia">
+            {% if sinal.imagem %}
+              <img src="{{ sinal.imagem.url }}" alt="Imagem do sinal {{ sinal.nome }}">
+            {% else %}
+              <div class="sem-imagem">✋<small>Imagem do sinal</small></div>
+            {% endif %}
+            {% if sinal.video or sinal.video_url %}
+              <button class="play" type="button" onclick="abrirVideo('{% if sinal.video %}{{ sinal.video.url }}{% else %}{{ sinal.video_url }}{% endif %}')">▶</button>
+            {% endif %}
+          </div>
+          <div class="detalhes">
+            <p>{{ sinal.descricao|default:"Descrição do sinal ainda não cadastrada."|truncatechars:115 }}</p>
+            {% if sinal.configuracao_mao %}
+              <small>✋ {{ sinal.configuracao_mao }}</small>
+            {% endif %}
+            <div class="rodape-cartao">
+              <span>{{ sinal.categoria }}</span>
+              {% if sinal.video or sinal.video_url %}<span>▶ Vídeo</span>{% endif %}
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="vazio">
+          <h3>Nenhum sinal encontrado.</h3>
+          <p>Cadastre sinais pelo painel administrativo.</p>
+          <a href="/admin/">Abrir administração</a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+</main>
+
+<div id="janela-video" class="janela" onclick="fecharVideo()">
+  <div class="video-conteudo" onclick="event.stopPropagation()">
+    <button type="button" onclick="fecharVideo()">✕ Fechar</button>
+    <video id="video-player" controls></video>
+  </div>
+</div>
+
+<script>
+function favoritar(botao, id) {
+  let favoritos = JSON.parse(localStorage.getItem("favoritos-libras") || "[]");
+  if (favoritos.includes(id)) {
+    favoritos = favoritos.filter(item => item !== id);
+    botao.textContent = "☆";
+  } else {
+    favoritos.push(id);
+    botao.textContent = "★";
+  }
+  localStorage.setItem("favoritos-libras", JSON.stringify(favoritos));
+}
+function abrirVideo(url) {
+  const player = document.getElementById("video-player");
+  player.src = url;
+  document.getElementById("janela-video").style.display = "flex";
+}
+function fecharVideo() {
+  const player = document.getElementById("video-player");
+  player.pause();
+  player.src = "";
+  document.getElementById("janela-video").style.display = "none";
+}
+document.querySelectorAll(".favorito").forEach(botao => {
+  const match = botao.getAttribute("onclick").match(/'(\d+)'/);
+  if (!match) return;
+  const favoritos = JSON.parse(localStorage.getItem("favoritos-libras") || "[]");
+  if (favoritos.includes(match[1])) botao.textContent = "★";
+});
+</script>
+{% endblock %}
