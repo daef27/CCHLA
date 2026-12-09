@@ -1,6 +1,13 @@
-from flask import Flask, jsonify, render_template_string
+from flask import Flask, jsonify, render_template_string, request
 import sqlite3
 import os
+import hashlib
+import hmac
+import secrets
+import json
+import base64
+import time
+
 
 app = Flask(__name__)
 
@@ -122,6 +129,161 @@ def listar_sinais():
     ).fetchall()
     conexao.close()
     return jsonify([dict(s) for s in sinais])
+
+
+
+# ===== AUTENTICACAO ADMINISTRATIVA =====
+
+TOKEN_SECRET_FILE = os.path.join(BASE_DIR, ".admin_session_secret")
+
+def get_token_secret():
+    if not os.path.exists(TOKEN_SECRET_FILE):
+        with open(TOKEN_SECRET_FILE, "w") as f:
+            f.write(secrets.token_hex(32))
+        os.chmod(TOKEN_SECRET_FILE, 0o600)
+    with open(TOKEN_SECRET_FILE) as f:
+        return f.read().strip()
+
+def admin_db():
+    con = sqlite3.connect(DB_PATH, timeout=15)
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS admin_config (
+            id INTEGER PRIMARY KEY,
+            password_hash TEXT NOT NULL,
+            salt TEXT NOT NULL
+        )
+    """)
+    return con
+
+def admin_configured():
+    if os.environ.get("ADMIN_PASSCODE", "").strip():
+        return True, True
+    con = admin_db()
+    row = con.execute(
+        "SELECT id FROM admin_config WHERE id=1"
+    ).fetchone()
+    con.close()
+    return bool(row), False
+
+def verify_admin_password(password):
+    env_password = os.environ.get("ADMIN_PASSCODE", "").strip()
+    if env_password:
+        return hmac.compare_digest(password, env_password)
+
+    con = admin_db()
+    row = con.execute(
+        "SELECT password_hash, salt FROM admin_config WHERE id=1"
+    ).fetchone()
+    con.close()
+
+    if not row:
+        return False
+
+    candidate = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=row[1].encode("utf-8"),
+        n=16384, r=8, p=1, dklen=64
+    ).hex()
+
+    return hmac.compare_digest(candidate, row[0])
+
+def issue_admin_token():
+    payload = {
+        "role": "admin",
+        "exp": int(time.time() * 1000) + 12 * 60 * 60 * 1000,
+        "nonce": secrets.token_hex(8)
+    }
+    encoded = base64.urlsafe_b64encode(
+        json.dumps(payload, separators=(",", ":")).encode()
+    ).decode().rstrip("=")
+
+    signature = hmac.new(
+        get_token_secret().encode(),
+        encoded.encode(),
+        hashlib.sha256
+    ).digest()
+
+    sig = base64.urlsafe_b64encode(signature).decode().rstrip("=")
+    return encoded + "." + sig
+
+def verify_admin_token():
+    header = request.headers.get("Authorization", "")
+    if not header.startswith("Bearer "):
+        return False
+
+    try:
+        encoded, signature = header[7:].strip().split(".", 1)
+        expected = hmac.new(
+            get_token_secret().encode(),
+            encoded.encode(),
+            hashlib.sha256
+        ).digest()
+        expected_sig = base64.urlsafe_b64encode(expected).decode().rstrip("=")
+
+        if not hmac.compare_digest(signature, expected_sig):
+            return False
+
+        padded = encoded + "=" * (-len(encoded) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded))
+        return payload.get("role") == "admin" and payload.get("exp", 0) > int(time.time() * 1000)
+    except Exception:
+        return False
+
+@app.get("/api/admin/status")
+def admin_status():
+    configured, env_managed = admin_configured()
+    return jsonify({
+        "configured": configured,
+        "envManaged": env_managed,
+        "authenticated": verify_admin_token()
+    })
+
+@app.post("/api/admin/bootstrap")
+def admin_bootstrap():
+    if os.environ.get("ADMIN_PASSCODE", "").strip():
+        return jsonify({"error": "A senha é gerenciada pelas configurações do servidor."}), 409
+
+    data = request.get_json(silent=True) or {}
+    password = data.get("password", "")
+
+    if not isinstance(password, str) or len(password) < 6:
+        return jsonify({"error": "Defina uma senha administrativa com pelo menos 6 caracteres."}), 400
+
+    con = admin_db()
+    salt = secrets.token_hex(16)
+    password_hash = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt.encode("utf-8"),
+        n=16384, r=8, p=1, dklen=64
+    ).hex()
+
+    try:
+        con.execute(
+            "INSERT INTO admin_config (id, password_hash, salt) VALUES (1, ?, ?)",
+            (password_hash, salt)
+        )
+        con.commit()
+    except sqlite3.IntegrityError:
+        con.close()
+        return jsonify({"error": "A senha administrativa já foi configurada. Utilize o login."}), 409
+
+    con.close()
+    return jsonify({"token": issue_admin_token()}), 201
+
+@app.post("/api/admin/login")
+def admin_login():
+    configured, _ = admin_configured()
+    if not configured:
+        return jsonify({"error": "Nenhuma senha administrativa configurada ainda."}), 400
+
+    data = request.get_json(silent=True) or {}
+    password = data.get("password", "")
+
+    if not isinstance(password, str) or not verify_admin_password(password):
+        return jsonify({"error": "Senha administrativa incorreta."}), 401
+
+    return jsonify({"token": issue_admin_token()})
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
