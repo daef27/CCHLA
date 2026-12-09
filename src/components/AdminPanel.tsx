@@ -318,7 +318,7 @@ export function AdminPanel({
     }
   };
 
-  const handleLogin = (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError('');
 
@@ -327,8 +327,23 @@ export function AdminPanel({
       return;
     }
 
-    setPasswordInput('');
-    setDemoMode(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: passwordInput }),
+      });
+      const data = (await res.json()) as { token?: string; error?: string };
+      if (!res.ok || !data.token) {
+        setAuthError(data.error || 'Não foi possível autenticar no painel administrativo.');
+        return;
+      }
+
+      setPasswordInput('');
+      onSetAdminToken(data.token);
+    } catch {
+      setAuthError('Falha de conexão com o servidor.');
+    }
   };
 
   const handleVideoFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -1288,6 +1303,19 @@ export function AdminPanel({
             >
               {needsSetup ? 'Salvar senha e entrar' : 'Entrar no Painel'}
             </button>
+
+            {!needsSetup && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthError('');
+                  setDemoMode(true);
+                }}
+                className="w-full h-10 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-sm font-semibold hover:bg-amber-100 cursor-pointer"
+              >
+                Visualizar em modo de demonstração
+              </button>
+            )}
 
             {onBackToSite && (
               <button
