@@ -71,6 +71,7 @@ export function AdminPanel({
 }: AdminPanelProps) {
   const [status, setStatus] = useState<AdminStatus | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [usernameInput, setUsernameInput] = useState('admin');
   const [passwordInput, setPasswordInput] = useState('');
   const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
@@ -290,6 +291,10 @@ export function AdminPanel({
   const handleBootstrap = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError('');
+    if (!usernameInput.trim()) {
+      setAuthError('Informe um nome de usuário.');
+      return;
+    }
     if (passwordInput.length < 6) {
       setAuthError('A senha deve ter pelo menos 6 caracteres.');
       return;
@@ -303,7 +308,7 @@ export function AdminPanel({
       const res = await fetch('/api/admin/bootstrap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput }),
+        body: JSON.stringify({ username: usernameInput, password: passwordInput }),
       });
       const data = (await res.json()) as { token?: string; error?: string };
       if (!res.ok || !data.token) {
@@ -322,6 +327,10 @@ export function AdminPanel({
     e.preventDefault();
     setAuthError('');
 
+    if (!usernameInput.trim()) {
+      setAuthError('Informe seu nome de usuário.');
+      return;
+    }
     if (passwordInput.trim().length < 6) {
       setAuthError('Digite uma senha com pelo menos 6 caracteres.');
       return;
@@ -331,7 +340,7 @@ export function AdminPanel({
       const res = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput }),
+        body: JSON.stringify({ username: usernameInput, password: passwordInput }),
       });
       const data = (await res.json()) as { token?: string; error?: string };
       if (!res.ok || !data.token) {
@@ -1243,7 +1252,7 @@ export function AdminPanel({
               </h1>
               <p className="text-xs text-blue-100">
                 {needsSetup
-                  ? 'Primeiro acesso: defina a senha de gestão do dicionário'
+                  ? 'Primeiro acesso: cadastre o nome de usuário e a senha'
                   : 'Autenticação necessária para gerenciar sinais e vídeos'}
               </p>
             </div>
@@ -1264,8 +1273,25 @@ export function AdminPanel({
             )}
 
             <div className="space-y-1.5">
+              <label htmlFor="admin-username" className="block text-sm font-semibold text-slate-800">
+                Nome de usuário
+              </label>
+              <input
+                id="admin-username"
+                type="text"
+                required
+                maxLength={50}
+                autoComplete="username"
+                value={usernameInput}
+                onChange={(e) => setUsernameInput(e.target.value)}
+                placeholder="admin"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0056B3]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
               <label htmlFor="admin-password" className="block text-sm font-semibold text-slate-800">
-                {needsSetup ? 'Nova senha administrativa' : 'Senha administrativa'}
+                {needsSetup ? 'Nova senha' : 'Senha administrativa'}
               </label>
               <input
                 id="admin-password"

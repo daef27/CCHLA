@@ -7,6 +7,7 @@ const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
 interface AdminConfigRow {
   id: number;
+  username: string;
   password_hash: string;
   salt: string;
 }
@@ -15,8 +16,12 @@ export function getEnvPasscode(): string {
   return (process.env.ADMIN_PASSCODE || '').trim();
 }
 
+export function getEnvUsername(): string {
+  return (process.env.ADMIN_USERNAME || '').trim().toLowerCase() || 'admin';
+}
+
 export function getSavedAdminConfig(): AdminConfigRow | undefined {
-  return db.prepare('SELECT id, password_hash, salt FROM admin_config WHERE id = 1').get() as
+  return db.prepare('SELECT id, username, password_hash, salt FROM admin_config WHERE id = 1').get() as
     | AdminConfigRow
     | undefined;
 }
@@ -36,9 +41,11 @@ export function hashPassword(password: string, saltHex?: string): { hash: string
   return { hash: derived, salt };
 }
 
-export function verifyPassword(password: string): boolean {
+export function verifyAdminCredentials(username: string, password: string): boolean {
+  const normalizedUsername = username.trim().toLowerCase();
   const envPasscode = getEnvPasscode();
   if (envPasscode.length > 0) {
+    if (normalizedUsername !== getEnvUsername()) return false;
     const a = Buffer.from(password, 'utf8');
     const b = Buffer.from(envPasscode, 'utf8');
     if (a.length !== b.length) return false;
@@ -46,7 +53,7 @@ export function verifyPassword(password: string): boolean {
   }
 
   const saved = getSavedAdminConfig();
-  if (!saved) return false;
+  if (!saved || normalizedUsername !== saved.username) return false;
 
   const candidate = crypto.scryptSync(password, saved.salt, 64);
   const stored = Buffer.from(saved.password_hash, 'hex');

@@ -13,6 +13,7 @@ import {
   DEFAULT_SITE_LOGO,
   ensureBannerConfig,
   ensureDemoVideos,
+  ensureAdminConfigColumns,
   ensureSinaisColumns,
   extractConfiguracoesMao,
   extrairLetraInicial,
@@ -33,11 +34,12 @@ import {
   issueAdminToken,
   requireAdminAuth,
   verifyAdminToken,
-  verifyPassword,
+  verifyAdminCredentials,
 } from './server/auth.ts';
 
 seedDatabaseIfEmpty();
 ensureBannerConfig();
+ensureAdminConfigColumns();
 ensureSinaisColumns();
 ensureVisitasColumns();
 ensureDemoVideos();
@@ -906,14 +908,19 @@ app.get('/api/admin/status', (req, res) => {
   });
 });
 
-// First-run atomic admin password claim (only active when ADMIN_PASSCODE is unset and no hash exists yet)
+// First-run atomic admin credential claim (only active when ADMIN_PASSCODE is unset and no hash exists yet)
 app.post('/api/admin/bootstrap', (req, res) => {
   if (getEnvPasscode().length > 0) {
-    res.status(409).json({ error: 'A senha administrativa é gerenciada pelas configurações do servidor.' });
+    res.status(409).json({ error: 'O acesso administrativo é gerenciado pelas configurações do servidor.' });
     return;
   }
 
+  const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!username || username.length > 50) {
+    res.status(400).json({ error: 'Informe um nome de usuário com até 50 caracteres.' });
+    return;
+  }
   if (password.length < 6) {
     res.status(400).json({ error: 'Defina uma senha administrativa com pelo menos 6 caracteres.' });
     return;
@@ -927,9 +934,13 @@ app.post('/api/admin/bootstrap', (req, res) => {
 
   const { hash, salt } = hashPassword(password);
   try {
-    db.prepare('INSERT INTO admin_config (id, password_hash, salt) VALUES (1, ?, ?)').run(hash, salt);
+    db.prepare('INSERT INTO admin_config (id, username, password_hash, salt) VALUES (1, ?, ?, ?)').run(
+      username,
+      hash,
+      salt,
+    );
   } catch {
-    res.status(409).json({ error: 'A senha administrativa já foi configurada.' });
+    res.status(409).json({ error: 'O acesso administrativo já foi configurado.' });
     return;
   }
 
@@ -945,9 +956,10 @@ app.post('/api/admin/login', (req, res) => {
     return;
   }
 
+  const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
-  if (!password || !verifyPassword(password)) {
-    res.status(401).json({ error: 'Senha administrativa incorreta.' });
+  if (!username || !password || !verifyAdminCredentials(username, password)) {
+    res.status(401).json({ error: 'Nome de usuário ou senha incorretos.' });
     return;
   }
 

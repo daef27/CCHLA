@@ -162,6 +162,13 @@ export function ensureSinaisColumns(): void {
   }
 }
 
+export function ensureAdminConfigColumns(): void {
+  const columns = db.prepare('PRAGMA table_info(admin_config)').all() as Array<{ name: string }>;
+  if (!columns.some((column) => column.name === 'username')) {
+    db.exec("ALTER TABLE admin_config ADD COLUMN username TEXT NOT NULL DEFAULT 'admin'");
+  }
+}
+
 export function ensureVisitasColumns(): void {
   const columns = db.prepare('PRAGMA table_info(visitas)').all() as Array<{ name: string }>;
   const existing = new Set(columns.map((c) => c.name));
