@@ -5,10 +5,11 @@
   "scripts": {
     "build": "vite build",
     "clean": "rm -rf dist server.js",
-    "dev": "tsx server.ts",
+    "dev": "wrangler dev",
     "lint": "tsc --noEmit",
     "preview": "vite preview",
-    "start": "tsx server.ts"
+    "start": "tsx server.ts",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -36,4 +37,5 @@
     "typescript": "^7.0.2",
     "vite-plugin-pwa": "^2.0.0"
   }
+
 }
