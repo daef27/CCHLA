@@ -1,22 +1,14 @@
 {
   "servers": {
     "render": {
-      "command": "docker",
-      "args": [
-        "run",
-        "-i",
-        "--rm",
-        "-e",
-        "RENDER_API_KEY",
-        "-v",
-        "render-mcp-server-config:/config",
-        "ghcr.io/render-oss/render-mcp-server"
-      ],
-      "env": {
-        "RENDER_API_KEY": "${input:render-api-key}"
+      "type": "http",
+      "url": "https://mcp.render.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:render-api-key}"
       }
     }
   },
+
   "inputs": [
     {
       "type": "promptString",
