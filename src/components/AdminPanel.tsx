@@ -1250,7 +1250,7 @@ export function AdminPanel({
             )}
             <div>
               <h1 className="font-display font-bold text-lg">
-                {needsSetup ? 'Configurar Acesso Administrativo' : 'Painel Administrativo UFRN'}
+                Painel Administrativo
               </h1>
               <p className="text-xs text-blue-100">
                 {needsSetup
