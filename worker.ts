@@ -18,7 +18,24 @@ export default {
       const backendOrigin = new URL(env.BACKEND_URL);
       url.protocol = backendOrigin.protocol;
       url.host = backendOrigin.host;
-      return fetch(new Request(url, request));
+      try {
+        const backendRequest = new Request(url, {
+          method: request.method,
+          headers: request.headers,
+          body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
+          signal: AbortSignal.timeout(30_000),
+        });
+        return await fetch(backendRequest);
+      } catch (error) {
+        console.error('Backend proxy request failed', {
+          pathname: url.pathname,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return Response.json(
+          { error: 'O servidor backend está indisponível.' },
+          { status: 502, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
     }
 
     return env.ASSETS.fetch(request);
