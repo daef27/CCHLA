@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "react-example",
+  "name": "2026cchla",
   "main": "./worker.ts",
   "compatibility_date": "2026-12-08",
   "observability": {
