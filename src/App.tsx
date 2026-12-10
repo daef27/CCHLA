@@ -59,7 +59,18 @@ export default function App() {
 
   const [activeSign, setActiveSign] = useState<Sinal | null>(null);
   const [relatedSigns, setRelatedSigns] = useState<Sinal[]>([]);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminToken, setAdminTokenState] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return window.sessionStorage.getItem('cchla-admin-token');
+  });
+  const setAdminToken = (token: string | null) => {
+    if (token) {
+      window.sessionStorage.setItem('cchla-admin-token', token);
+    } else {
+      window.sessionStorage.removeItem('cchla-admin-token');
+    }
+    setAdminTokenState(token);
+  };
   const [pendingEditSign, setPendingEditSign] = useState<Sinal | null>(null);
   const [initialAdminTab, setInitialAdminTab] = useState<'sinais' | 'cm'>(() => {
     if (typeof window !== 'undefined') {

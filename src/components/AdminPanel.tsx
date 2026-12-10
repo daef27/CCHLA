@@ -376,6 +376,8 @@ export function AdminPanel({
         return;
       }
       setVideoArquivo(data.video_arquivo);
+      setVideoUrl('');
+      setVideoMode('upload');
       if (editingId) {
         const saveRes = await fetch(`/api/sinais/${editingId}`, {
           method: 'PUT',
@@ -424,8 +426,8 @@ export function AdminPanel({
       imagem_cm: imagemCm,
       ponto_articulacao: pontoArticulacao.trim() || null,
       movimento: movimento.trim() || null,
-      video_arquivo: videoArquivo,
-      video_url: videoUrl.trim() || null,
+      video_arquivo: videoMode === 'upload' ? videoArquivo : null,
+      video_url: videoMode === 'url' ? videoUrl.trim() || null : null,
     };
 
     try {

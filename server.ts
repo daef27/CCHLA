@@ -1093,7 +1093,16 @@ app.put('/api/sinais/:id', requireAdminAuth, (req, res) => {
 
   let videoArquivo = existing.video_arquivo;
   if (req.body?.video_arquivo !== undefined) {
-    videoArquivo = req.body.video_arquivo ? validateLocalVideoPath(req.body.video_arquivo) : null;
+    if (req.body.video_arquivo === null || req.body.video_arquivo === '') {
+      videoArquivo = null;
+    } else {
+      const validatedVideo = validateLocalVideoPath(req.body.video_arquivo);
+      if (!validatedVideo) {
+        res.status(400).json({ error: 'Caminho do vídeo local inválido.' });
+        return;
+      }
+      videoArquivo = validatedVideo;
+    }
   }
 
   let videoUrl = existing.video_url;
