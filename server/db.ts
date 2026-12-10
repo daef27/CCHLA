@@ -59,10 +59,12 @@ export interface BannerConfigRecord {
   show_logo: number;
 }
 
-export const DB_PATH = path.resolve(process.cwd(), 'db.sqlite3');
-export const MEDIA_VIDEOS_DIR = path.resolve(process.cwd(), 'media', 'videos');
-export const MEDIA_IMAGES_DIR = path.resolve(process.cwd(), 'media', 'images');
+const APP_DATA_DIR = path.resolve(process.env.APP_DATA_DIR || process.cwd());
+export const DB_PATH = path.join(APP_DATA_DIR, 'db.sqlite3');
+export const MEDIA_VIDEOS_DIR = path.join(APP_DATA_DIR, 'media', 'videos');
+export const MEDIA_IMAGES_DIR = path.join(APP_DATA_DIR, 'media', 'images');
 
+fs.mkdirSync(APP_DATA_DIR, { recursive: true });
 fs.mkdirSync(MEDIA_VIDEOS_DIR, { recursive: true });
 fs.mkdirSync(MEDIA_IMAGES_DIR, { recursive: true });
 
