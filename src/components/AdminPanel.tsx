@@ -134,7 +134,7 @@ export function AdminPanel({
     show_emblem: true,
     emblem_title: 'LIBRAS',
     emblem_subtitle: 'Uma língua, uma ponte para inclusão.',
-    site_logo: '/assets/aistudio/Imagem_ChatGPT_5_12_2026__15_07_44_e6952bff.webp',
+    site_logo: '/favicon.ico',
     show_logo: true,
   });
   const [uploadingBannerVideo, setUploadingBannerVideo] = useState(false);
@@ -2880,7 +2880,7 @@ export function AdminPanel({
                       saveBannerChanges(
                         {
                           ...bannerForm,
-                          site_logo: '/assets/aistudio/Imagem_ChatGPT_5_12_2026__15_07_44_e6952bff.webp',
+                          site_logo: '/favicon.ico',
                           show_logo: true,
                         },
                         'Logotipo padrão restaurado no cabeçalho e rodapé.',

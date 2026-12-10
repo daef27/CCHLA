@@ -188,7 +188,7 @@ export function ensureVisitasColumns(): void {
 
 export const DEFAULT_PRESENTER_IMAGE = '/src/assets/images/hero_libras_presenter_1796438831052.jpg';
 export const DEFAULT_BANNER_VIDEO = '/media/videos/amor.mp4';
-export const DEFAULT_SITE_LOGO = '/assets/aistudio/Imagem_ChatGPT_5_12_2026__15_07_44_e6952bff.webp';
+export const DEFAULT_SITE_LOGO = '/favicon.ico';
 
 export function ensureBannerConfig(): BannerConfigRecord {
   const columns = db.prepare('PRAGMA table_info(banner_config)').all() as Array<{ name: string }>;
