@@ -1,18 +1,17 @@
 # CCHLA
 
-Sistema institucional Django com dicionário de Libras, estatuto e painel administrativo.
+Aplicação web do Dicionário de Libras da UFRN, com painel administrativo.
 
-## Instalação
+## Executar localmente
+
+Requer Node.js e npm.
 
 ```bash
-python3 -m pip install -r requirements.txt
-python3 manage.py migrate
-python3 manage.py createsuperuser
-python3 manage.py runserver
+npm install
+npm run start
 ```
 
 ## Acessos locais
 
-- Site: http://127.0.0.1:8000/
-- Estatuto: http://127.0.0.1:8000/estatuto/
-- Painel administrativo: http://127.0.0.1:8000/admin/
+- Site: http://localhost:3000/
+- Painel administrativo: http://localhost:3000/admin
