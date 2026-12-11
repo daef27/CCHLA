@@ -2800,10 +2800,10 @@ export function AdminPanel({
               <div className="md:col-span-3 flex flex-col items-center justify-center p-4 rounded-xl border border-slate-200 bg-slate-50">
                 {bannerForm.show_logo && bannerForm.site_logo ? (
                   <img
-                    src={bannerForm.site_logo}
-                    alt="Pré-visualização do logotipo"
+                    alt="Símbolo em Libras do Dicionário"
                     referrerPolicy="no-referrer"
                     className="h-[60px] w-[60px] object-contain"
+                    src={bannerForm.site_logo}
                   />
                 ) : (
                   <span className="text-xs text-slate-400 text-center">Sem logotipo</span>
