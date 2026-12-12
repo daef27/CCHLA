@@ -1,0 +1,12 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "CCHLA: backend + Worker em 8080",
+			"type": "shell",
+			"command": "npm run start & npm run dev",
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

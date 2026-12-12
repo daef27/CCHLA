@@ -5,10 +5,10 @@
   "scripts": {
     "build": "vite build",
     "clean": "rm -rf dist server.js",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --port 8080",
     "lint": "tsc --noEmit",
-    "preview": "npm run build && wrangler dev",
-    "start": "tsx server.ts",
+    "preview": "npm run build && wrangler dev --port 8080",
+    "start": "python app.py",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

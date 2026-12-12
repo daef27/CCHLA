@@ -1,0 +1,13 @@
+.git
+.github
+.vscode
+.wrangler
+.dev.vars
+.env
+dist
+node_modules
+db.sqlite3-shm
+db.sqlite3-wal
+*.backup
+*.backup*
+dev-dist
